@@ -3,6 +3,7 @@ import type { DocumentRenderModel } from './contracts/render-model';
 import { documentFooter, StructuredDocument } from './templates/structured-document';
 
 let takumiReady = false;
+const pageMargins = { top: 48, right: 48, bottom: 54, left: 48 } as const;
 
 async function ensureTakumiReady() {
   if (takumiReady) return;
@@ -17,7 +18,7 @@ export async function renderDocumentPdf(model: DocumentRenderModel) {
   await ensureTakumiReady();
   return renderPdf(<StructuredDocument model={model} />, {
     size: 'a4',
-    margin: { top: 48, right: 48, bottom: 54, left: 48 },
-    footer: documentFooter(),
+    margin: pageMargins,
+    footer: documentFooter(pageMargins.left),
   });
 }
