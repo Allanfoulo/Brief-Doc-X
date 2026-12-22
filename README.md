@@ -13,10 +13,10 @@ Convex is started separately so backend functions can be validated locally.
 **Prerequisites:** Node.js 20+
 
 
-1. Install dependencies: `npm install`
-2. Start the local Convex deployment once: `npx convex dev --once`
-3. Enable the explicitly shared, unauthenticated development workspace: `npx convex env set BIZDOC_ALLOW_UNAUTHENTICATED true`
-4. Run the app: `npm run dev` and keep `npx convex dev` running in a second terminal.
+1. Install dependencies: `pnpm install`
+2. Start the local Convex deployment once: `pnpm convex:check`
+3. Enable the explicitly shared, unauthenticated development workspace: `pnpm exec convex env set BIZDOC_ALLOW_UNAUTHENTICATED true`
+4. Run the app: `pnpm dev` and keep `pnpm convex:dev` running in a second terminal.
 
 Authentication is intentionally deferred, per the migration request. All public Convex functions fail closed unless `BIZDOC_ALLOW_UNAUTHENTICATED=true` is set in the development deployment. Do not use this mode for production data.
 
