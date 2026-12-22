@@ -28,7 +28,7 @@ The current Vite prototype is being migrated incrementally toward the architectu
 - `src/application` contains use cases and ports.
 - `src/infrastructure` contains replaceable event and persistence implementations.
 - `src/composition` wires concrete implementations together.
-- `convex` contains persistence, realtime queries, the durable event log, idempotent commands, PDF workers, imports, sweeps, and the Mastra boundary.
+- `convex` contains persistence, realtime queries, the durable event log, idempotent commands, PDF workers, imports, sweeps, and the Convex Agent boundary.
 - `tests` covers domain rules, dependency direction, and live Convex flows.
 
 Critical state changes publish versioned event-log records and schedule idempotent audit delivery. Issuance snapshots the authoritative document before queuing PDF rendering; the worker stores a checksum-linked artifact and retries bounded failures.

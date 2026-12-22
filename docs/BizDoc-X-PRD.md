@@ -10,6 +10,11 @@
 **Source application:** `Allanfoulo/AI-Agreement-Generator` at commit `615096c80e8d8623dcac6a79f3e22668d7434cfd`
 **PDF component reference:** `shadcn-labs/pdfcn` at commit `5a0a8af1eba517ce6cd9615666054b21329f9891`
 
+> **Current implementation note (23 December 2026):** the document agent described in
+> this blueprint is implemented with `@convex-dev/agent` inside Convex actions and
+> uses the Convex AI Gateway. Earlier references to Mastra describe the original
+> provider-neutral plan and are superseded by that implementation.
+
 ---
 
 ## 1. Executive Summary
@@ -19,7 +24,7 @@ Brief Doc X is an AI-assisted business-document workspace for service businesses
 The product is not an AI text box that emits arbitrary HTML. It is a structured document system:
 
 1. Users and deterministic application logic create validated document data.
-2. Mastra interprets natural-language requests and drafts language where judgment is useful.
+2. Convex Agent interprets natural-language requests and drafts language where judgment is useful.
 3. Convex stores business records, document state, versions, and audit events.
 4. `pdfcn`/Takumi renders controlled React templates into PDFs.
 5. The same structured record powers the editor, preview, PDF, and later delivery workflows.
@@ -41,7 +46,7 @@ The first release must support:
 - Services and reusable service packages
 - Live PDF preview and PDF download
 - Document status, history, versioning, and audit events
-- A Mastra Document Agent for natural-language document operations
+- A Convex Agent Document Agent for natural-language document operations
 
 BizDoc X deliberately stops short of becoming accounting, payroll, HRIS, or full CRM software.
 
@@ -233,7 +238,7 @@ Select a client, add items, review computed totals, choose terms, preview, and i
 1. Select the client and optionally an accepted quote/services.
 2. Choose an SLA archetype, initially `technology-services` or `general-services`.
 3. Supply service scope, availability, response targets, resolution targets, exclusions, responsibilities, reporting, fees, term, renewal, termination, confidentiality, data/security, IP, liability, governing law, and signatories.
-4. Mastra may draft or rewrite narrative clauses from these structured facts.
+4. Convex Agent may draft or rewrite narrative clauses from these structured facts.
 5. The user reviews required facts and an “AI drafted—review before issue” marker.
 6. Generate preview and issue.
 
@@ -460,7 +465,7 @@ Do not log full confidential letter bodies, bank account values, access tokens, 
 | Persistence/realtime adapter | Convex |
 | Application/use-case runtime | Framework-independent TypeScript application services and command handlers |
 | Authentication | Convex-compatible auth provider behind an app auth adapter |
-| AI orchestration | Mastra Document Agent and typed tools |
+| AI orchestration | Convex Agent Document Agent and typed tools |
 | Model | Provider-configurable; Gemini can remain the initial provider |
 | PDF component system | `pdfcn` components with Takumi as the first rendering base |
 | Validation | Zod at UI/server/agent boundaries; Convex validators for persistence functions |
@@ -476,7 +481,7 @@ Do not log full confidential letter bodies, bank account values, access tokens, 
 - Forms and structured document editor
 - Command bar and agent interaction UI
 - Live preview display
-- Server endpoint that invokes Mastra and renderer when appropriate
+- Server endpoint/action that invokes Convex Agent and renderer when appropriate
 - Download endpoints and streaming responses
 
 #### Application and domain core
@@ -486,7 +491,7 @@ Do not log full confidential letter bodies, bank account values, access tokens, 
 - Ports for repositories, identity, storage, rendering, message publication, and job queues
 - Domain event creation and outbox/event-log recording through ports
 
-The core must not import Next.js, Convex, Mastra, Windmill, PDF libraries, model SDKs, or storage APIs.
+The core must not import Next.js, Convex, Convex Agent, Windmill, PDF libraries, model SDKs, or storage APIs.
 
 #### Convex adapter/infrastructure
 
@@ -497,7 +502,7 @@ The core must not import Next.js, Convex, Mastra, Windmill, PDF libraries, model
 
 Convex is the persistence and realtime implementation, not the owner of the business architecture. Convex functions must delegate to application handlers and must not duplicate domain rules.
 
-#### Mastra
+#### Convex Agent
 
 - Intent classification
 - Entity search/resolution through tools
@@ -505,7 +510,7 @@ Convex is the persistence and realtime implementation, not the owner of the busi
 - Orchestration of safe draft-only commands
 - Structured output and clarification questions
 
-Mastra cannot directly issue, void, delete, mark paid, or expose documents. Those actions remain explicit UI/domain commands with permission checks.
+Convex Agent cannot directly issue, void, delete, mark paid, or expose documents. Those actions remain explicit UI/domain commands with permission checks.
 
 #### PDF engine
 
@@ -542,7 +547,7 @@ Frameworks & Drivers
 
 - Domain code imports only domain code and standard-library primitives.
 - Application code imports domain code and ports; it does not import delivery, persistence, agent, automation, or renderer implementations.
-- Adapters translate HTTP, Convex, Mastra, Windmill, and message payloads into application DTOs.
+- Adapters translate HTTP, Convex, Convex Agent, Windmill, and message payloads into application DTOs.
 - Infrastructure implements ports and is assembled at the composition root.
 - Database records, ORM/BaaS types, React props, and provider payloads must not cross into domain entities or use-case signatures.
 - Every boundary uses explicit DTOs, mappers, validation, and error contracts.
@@ -1234,7 +1239,7 @@ Required statuses are `pending`, `queued`, `processing`, `completed`, `failed`, 
 
 ---
 
-## 14. Mastra Document Agent
+## 14. Convex Agent Document Agent
 
 ### 14.1 Agent mandate
 
@@ -1332,11 +1337,11 @@ Use a short stable system prompt containing role, restrictions, tool-use policy,
 
 ### 14.8 Agent boundary and event flow
 
-Mastra is an outer adapter. It may interpret a request and call an approved application tool, but it must never write Convex tables directly or publish authoritative domain events. The flow is:
+Convex Agent runs inside a Convex action. It may interpret a request and call an approved typed tool, but it must never write Convex tables directly or publish authoritative domain events. The flow is:
 
 ```text
 User request
-  → Mastra interprets intent
+  → Convex Agent interprets intent
   → approved tool invokes an application command
   → application authorizes and validates
   → domain state changes and event log entry are recorded
@@ -1576,7 +1581,7 @@ src/
 │   └── presenters/
 ├── infrastructure/
 │   ├── convex/
-│   ├── mastra/
+│   ├── agent/
 │   ├── pdf/
 │   ├── storage/
 │   ├── windmill/
@@ -1596,7 +1601,7 @@ The exact folder names may vary, but dependency direction and capability ownersh
 
 ### 16.3 Responsibility rule
 
-The UI displays and collects input. The application layer authorizes, validates, orchestrates, records events, and creates jobs. The domain layer owns invariants and business meaning. Mastra proposes or drafts through approved tools. Workers process durable jobs. Infrastructure implements ports. No outer layer may bypass the application boundary to mutate core state.
+The UI displays and collects input. The application layer authorizes, validates, orchestrates, records events, and creates jobs. The domain layer owns invariants and business meaning. Convex Agent proposes or drafts through approved tools. Workers process durable jobs. Infrastructure implements ports. No outer layer may bypass the application boundary to mutate core state.
 
 ---
 
@@ -1724,7 +1729,7 @@ Empty states should teach the relationship between records:
 |---|---|
 | Vite single-page structure | Next.js App Router workspace |
 | `localStorage` records | Convex organization-scoped tables |
-| Gemini raw HTML | Mastra structured intent/content suggestions |
+| Gemini raw HTML | Convex Agent structured intent/content suggestions |
 | Regex document parsing | Typed result envelopes and domain commands |
 | `innerHTML`/`contenteditable` | Structured controlled editors |
 | Model-calculated totals | Tested server domain calculator |
@@ -1806,7 +1811,7 @@ Never blindly execute or render imported HTML.
 
 **Exit gate:** every initial letter type and both SLA archetypes can be drafted, validated, issued, versioned, and downloaded.
 
-### Phase 4 — Mastra Document Agent
+### Phase 4 — Convex Agent Document Agent
 
 - Agent endpoint and authenticated run context
 - Read/search tools
@@ -1884,9 +1889,9 @@ Never blindly execute or render imported HTML.
 
 ### Architecture
 
-- [ ] Domain rules run in tests without Convex, Next.js, Mastra, Windmill, PDF libraries, or model-provider SDKs.
+- [ ] Domain rules run in tests without Convex, Next.js, Convex Agent, Windmill, PDF libraries, or model-provider SDKs.
 - [ ] Domain/application imports point inward; an automated dependency check fails on outward imports or cycles.
-- [ ] Convex, Mastra, Windmill, storage, and PDF implementations are replaceable adapters behind ports.
+- [ ] Convex, Convex Agent, Windmill, storage, and PDF implementations are replaceable adapters behind ports.
 - [ ] Critical commands record state changes and domain events atomically in the event log/outbox.
 - [ ] Event envelopes and job payloads are versioned, validated, immutable, and correlation-aware.
 - [ ] Event consumers and jobs are idempotent and tolerate duplicate delivery.
@@ -2007,7 +2012,7 @@ The coding agent should treat this PRD as the authority for product scope and ar
 5. Implement money and lifecycle domain tests before quote/invoice UI.
 6. Build quote → invoice as the first complete vertical slice.
 7. Add SLA and employee letters.
-8. Add Mastra only after deterministic commands are stable.
+8. Add the Convex Agent boundary only after deterministic commands are stable.
 9. Add legacy import after the target schemas stabilize.
 10. Run typecheck, unit, integration, E2E, production build, and PDF visual verification before handoff.
 
@@ -2108,7 +2113,7 @@ Application commands authorize, orchestrate, and record facts.
 Convex implements persistence, realtime state, and the durable event log/outbox.
 Events connect audit, rendering, read models, and future integrations without direct module coupling.
 Jobs make rendering, imports, and sweeps observable and retryable.
-Mastra interprets and drafts through approved tools.
+Convex Agent interprets and drafts through approved tools.
 pdfcn/Takumi renders through a replaceable adapter.
 The user reviews and explicitly issues.
 ```

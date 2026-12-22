@@ -12,6 +12,6 @@ test('inner layers do not depend on outer frameworks', async () => {
     'src/application/commands/save-document-set.ts',
     'src/application/commands/delete-document-set.ts',
   ];
-  const forbidden = /from ['"](?:.*\/)?(?:convex|react|mastra|pdf-lib|@google\/genai|dompurify)/i;
+  const forbidden = /from ['"](?:.*\/)?(?:convex|react|@convex-dev\/agent|@convex-dev\/ai-sdk-provider|pdf-lib|@google\/genai|dompurify)/i;
   for (const file of files) assert.doesNotMatch(await readFile(file, 'utf8'), forbidden, file);
 });
