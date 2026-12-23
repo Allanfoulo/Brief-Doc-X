@@ -168,6 +168,7 @@ export function BackendDocuments({ clients, packages, companyProfile, onOpenProf
                 {assistantDraftId && <button className="button-link" onClick={() => { const draft = documents.find(document => document._id === assistantDraftId); if (draft) { edit(draft); setAssistantDraftId(undefined); } else setMessage('The new draft is still syncing. Try again in a moment.'); }}>Open draft</button>}
                 <span className="assistant-hint">Always yours to review.</span>
               </div>
+              <p className="assistant-privacy">This assistant uses OpenRouter. Your instruction and retrieved workspace records are sent for drafting; banking details, salary values, and authoritative totals are excluded.</p>
               {assistantDetails && <p className="whitespace-pre-wrap text-xs text-[color:var(--ink-muted)] mt-4" role="note">{assistantDetails}</p>}
             </div>
           </section>

@@ -13,7 +13,7 @@ test('render mapper preserves authoritative financial line totals', () => {
       lines: [{ id: 'line-1', name: 'Consulting', quantityMilli: 1000, unitPriceMinor: 10000, discountBasisPoints: 1000, taxRateBasisPoints: 1500 }],
       sections: [{ heading: 'Terms', body: 'Payment due on receipt.' }],
     },
-    company: { companyName: 'BizDoc', address: 'HQ', repName: 'A. Owner', repTitle: 'Director' },
+    company: { companyName: 'Brief Doc X', address: 'HQ', repName: 'A. Owner', repTitle: 'Director' },
     recipient: { name: 'Client', company: 'Client Co', address: 'Client address' },
   });
   assert.equal(model.lines[0].totalMinor, 10350);
@@ -26,7 +26,7 @@ test('render mapper supports non-financial narrative documents without inventing
   const model = toDocumentRenderModel({
     type: 'sla', number: 'SLA-000001', revision: 2, totalMinor: 0,
     snapshot: { title: 'Support SLA', issueDate: '2026-09-15', currency: 'ZAR', templateKey: 'sla/general@1', lines: [], sections: [{ heading: 'Response', body: 'Within four hours.' }] },
-    company: { companyName: 'BizDoc', address: 'HQ', repName: 'A. Owner', repTitle: 'Director' },
+    company: { companyName: 'Brief Doc X', address: 'HQ', repName: 'A. Owner', repTitle: 'Director' },
     recipient: { name: 'Client', company: 'Client Co', address: 'Client address' },
   });
   assert.deepEqual(model.lines, []);

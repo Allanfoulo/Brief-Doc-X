@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { StudioIcon } from './StudioIcon';
 
-type Page = 'generator' | 'packages' | 'clients' | 'dashboard' | 'companyProfile';
+type Page = 'generator' | 'packages' | 'clients' | 'dashboard' | 'companyProfile' | 'aiSettings';
 
 interface HeaderProps {
   setPage: (page: Page) => void;
@@ -10,6 +10,7 @@ interface HeaderProps {
   setCompanyLogo: React.Dispatch<React.SetStateAction<string | null>>;
   onDocuments: () => void;
   onImport: () => void;
+  onSignOut: () => Promise<void>;
 }
 
 const navItems = [
@@ -18,9 +19,10 @@ const navItems = [
   { label: 'Clients', page: 'clients', mark: 'clients' },
   { label: 'Services & packages', page: 'packages', mark: 'services' },
   { label: 'Company profile', page: 'companyProfile', mark: 'company' },
+  { label: 'AI configuration', page: 'aiSettings', mark: 'settings' },
 ] as const;
 
-export const Header: React.FC<HeaderProps> = ({ setPage, currentPage, companyLogo, setCompanyLogo, onDocuments, onImport }) => {
+export const Header: React.FC<HeaderProps> = ({ setPage, currentPage, companyLogo, setCompanyLogo, onDocuments, onImport, onSignOut }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,6 +76,7 @@ export const Header: React.FC<HeaderProps> = ({ setPage, currentPage, companyLog
         <button className="profile-menu" aria-label="Upload company logo" onClick={() => fileInputRef.current?.click()}>•••</button>
         <input ref={fileInputRef} type="file" onChange={handleLogoUpload} accept="image/png, image/jpeg, image/svg+xml, image/gif" className="sr-only" />
       </div>
+      <button className="rail-secondary" onClick={() => { void onSignOut(); }}>Sign out</button>
       {companyLogo && <button className="rail-remove-logo" onClick={() => setCompanyLogo(null)}>Remove logo</button>}
     </aside>
   );

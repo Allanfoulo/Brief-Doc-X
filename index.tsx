@@ -3,9 +3,12 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './src/styles/studio.css';
-import { ConvexProvider, ConvexReactClient } from 'convex/react';
+import { ConvexReactClient } from 'convex/react';
+import { ConvexAuthProvider } from '@convex-dev/auth/react';
+import { api } from './convex/_generated/api';
 const url = import.meta.env.VITE_CONVEX_URL;
 const convex = url ? new ConvexReactClient(url) : null;
+const authApi = (api as any).auth;
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -15,6 +18,6 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    {convex ? <ConvexProvider client={convex}><App /></ConvexProvider> : <p>Configure VITE_CONVEX_URL and start the Convex backend.</p>}
+    {convex ? <ConvexAuthProvider client={convex} api={authApi}><App /></ConvexAuthProvider> : <p>Configure VITE_CONVEX_URL and start the Convex backend.</p>}
   </React.StrictMode>
 );

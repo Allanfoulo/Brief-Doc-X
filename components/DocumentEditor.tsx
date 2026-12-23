@@ -66,7 +66,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({ isOpen, onClose,
             const parser = new DOMParser();
             const docHtml = parser.parseFromString(doc.html, 'text/html');
             
-            const dateElements = docHtml.querySelectorAll('[data-bizdoc-date="true"]');
+            const dateElements = docHtml.querySelectorAll('[data-brief-doc-x-date="true"], [data-bizdoc-date="true"]');
             dateElements.forEach(el => {
                 el.textContent = currentDate;
             });

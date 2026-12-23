@@ -8,6 +8,10 @@ import { Document } from './components/DocumentDisplay';
 import { useWorkspace } from './src/adapters/use-workspace';
 import { BackendDocuments } from './pages/BackendDocuments';
 import { LegacyImport } from './pages/LegacyImport';
+import { AISettingsPage } from './pages/AISettings';
+import { AuthPage } from './pages/AuthPage';
+import { useAuthActions } from '@convex-dev/auth/react';
+import { useConvexAuth } from 'convex/react';
 
 export interface ClientDetails { name: string; company: string; address: string; }
 export interface Client extends ClientDetails { id: string; notes: string; }
@@ -16,11 +20,12 @@ export interface ItemPackage { id: string; name: string; items: Item[]; }
 export interface SavedDocumentSet { id: string; savedAt: string; clientCompany: string; documents: Document[]; }
 export interface CompanyProfile { repName: string; repTitle: string; companyName: string; address: string; phone: string; email: string; bankName: string; accountName: string; accountNumber: string; branchCode: string; accountType: string; swiftCode: string; mobileWalletProvider: string; mobileWalletNumber: string; mobileWalletName: string; }
 
-type Page = 'generator' | 'packages' | 'clients' | 'dashboard' | 'companyProfile';
+type Page = 'generator' | 'packages' | 'clients' | 'dashboard' | 'companyProfile' | 'aiSettings';
 
-const App: React.FC = () => {
+const WorkspaceApp: React.FC = () => {
   const [page, setPage] = useState<Page>('generator');
   const [view, setView] = useState<'documents' | 'classic' | 'import'>('documents');
+  const { signOut } = useAuthActions();
   const { data, error, pending, setCompanyLogo, setCompanyProfile, setClients, setItemPackages, saveDocumentSet, deleteDocumentSet } = useWorkspace();
   const companyLogo = data?.logo ?? null;
   const companyProfile = data?.profile;
@@ -38,6 +43,7 @@ const App: React.FC = () => {
       case 'clients': return <ClientsPage clients={clients} setClients={setClients} />;
       case 'dashboard': return <DashboardPage documentSets={savedDocumentSets} onUpdateDocumentSet={saveDocumentSet} onDeleteDocumentSet={deleteDocumentSet} />;
       case 'companyProfile': return <CompanyProfilePage profile={companyProfile} setProfile={setCompanyProfile} />;
+      case 'aiSettings': return <AISettingsPage />;
       default: return <BackendDocuments clients={clients} packages={itemPackages} companyProfile={companyProfile} onOpenProfile={openCompanyProfile} />;
     }
   };
@@ -51,6 +57,7 @@ const App: React.FC = () => {
         setCompanyLogo={setCompanyLogo}
         onDocuments={() => { setPage('generator'); setView('documents'); }}
         onImport={() => { setPage('generator'); setView('import'); }}
+        onSignOut={signOut}
       />
       <main className="brief-main">
         <div className="main-topline">
@@ -63,6 +70,13 @@ const App: React.FC = () => {
       </main>
     </div>
   );
+};
+
+const App: React.FC = () => {
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  if (isLoading) return <p role="status" className="connection-state">Checking your session…</p>;
+  if (!isAuthenticated) return <AuthPage />;
+  return <WorkspaceApp />;
 };
 
 export default App;

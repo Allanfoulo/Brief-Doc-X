@@ -1,8 +1,8 @@
-# BizDoc X Clean Architecture and Event-Driven Design
+# Brief Doc X Clean Architecture and Event-Driven Design
 
 ## Architecture Goal
 
-Keep BizDoc X's business rules independent of Next.js, Convex, Mastra, Windmill, PDF tooling, and model providers while making important state changes observable, auditable, retryable, and extractable into future services.
+Keep Brief Doc X's business rules independent of Next.js, Convex, Mastra, Windmill, PDF tooling, and model providers while making important state changes observable, auditable, retryable, and extractable into future services.
 
 The MVP remains a modular monolith. Event-driven behavior is introduced through explicit domain events, a durable outbox/event log, and tracked jobs; an external broker is deferred until operational scale or independent deployment justifies it.
 

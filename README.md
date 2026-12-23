@@ -10,15 +10,17 @@ Convex is started separately so backend functions can be validated locally.
 
 ## Run Locally
 
-**Prerequisites:** Node.js 20+
+**Prerequisites:** Node.js 22+
 
 
-1. Install dependencies: `npm install`
-2. Start the local Convex deployment once: `npx convex dev --once`
-3. Enable the explicitly shared, unauthenticated development workspace: `npx convex env set BIZDOC_ALLOW_UNAUTHENTICATED true`
-4. Run the app: `npm run dev` and keep `npx convex dev` running in a second terminal.
+1. Install dependencies: `pnpm install`
+2. Configure Convex Auth email delivery in the deployment: `pnpm exec convex env set RESEND_API_KEY <resend-key>`, `pnpm exec convex env set SENDER_EMAIL <verified-sender>`, `pnpm exec convex env set SITE_URL <app-url>`, and `pnpm exec convex env set BRIEF_DOC_X_OWNER_EMAIL <owner-email>`.
+3. Start the local Convex deployment once: `pnpm convex:check`
+4. Run the app: `pnpm dev` and keep `pnpm convex:dev` running in a second terminal.
 
-Authentication is intentionally deferred, per the migration request. All public Convex functions fail closed unless `BIZDOC_ALLOW_UNAUTHENTICATED=true` is set in the development deployment. Do not use this mode for production data.
+Authentication uses Convex Auth email/password with email validation and password recovery through Resend. All public workspace functions require a signed-in identity. `BRIEF_DOC_X_ALLOW_UNAUTHENTICATED=true` is retained only as an explicit local demo escape hatch and must not be enabled for production data. The previous `BIZDOC_ALLOW_UNAUTHENTICATED` and `BIZDOC_OWNER_EMAIL` names remain accepted as migration aliases.
+
+The owner-only **AI configuration** page reports whether the deployment-managed OpenRouter key is present and lets the configured owner choose the model id. Drafting calls use OpenRouter from the server-side Convex action; the key is never accepted by the browser or stored in application tables. Configure it server-side with `pnpm exec convex env set OPENROUTER_API_KEY <openrouter-key>` and set a credit limit on the OpenRouter key.
 
 ## Architecture foundation
 
@@ -28,7 +30,7 @@ The current Vite prototype is being migrated incrementally toward the architectu
 - `src/application` contains use cases and ports.
 - `src/infrastructure` contains replaceable event and persistence implementations.
 - `src/composition` wires concrete implementations together.
-- `convex` contains persistence, realtime queries, the durable event log, idempotent commands, PDF workers, imports, sweeps, and the Mastra boundary.
+- `convex` contains persistence, realtime queries, the durable event log, idempotent commands, PDF workers, imports, sweeps, and the Convex Agent boundary.
 - `tests` covers domain rules, dependency direction, and live Convex flows.
 
 Critical state changes publish versioned event-log records and schedule idempotent audit delivery. Issuance snapshots the authoritative document before queuing PDF rendering; the worker stores a checksum-linked artifact and retries bounded failures.

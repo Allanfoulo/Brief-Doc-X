@@ -95,6 +95,6 @@ export function StructuredDocument({ model }: { model: DocumentRenderModel }) {
   );
 }
 
-export function documentFooter() {
-  return <div style={{ borderTop: '1px solid #dce2d7', color: '#6d766c', display: 'flex', justifyContent: 'space-between', paddingTop: 6, width: '100%' }}>Brief Doc X - Authoritative issued artifact <span>Page <PageNumber /> of <TotalPages /></span></div>;
+export function documentFooter(horizontalMargin = 48) {
+  return <div style={{ borderTop: '1px solid #dce2d7', boxSizing: 'border-box', color: '#6d766c', display: 'flex', fontSize: 9, justifyContent: 'space-between', marginLeft: horizontalMargin, marginRight: horizontalMargin, paddingTop: 6 }}>Brief Doc X - Authoritative issued artifact <span>Page <PageNumber /> of <TotalPages /></span></div>;
 }
