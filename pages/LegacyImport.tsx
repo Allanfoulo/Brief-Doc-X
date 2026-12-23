@@ -2,6 +2,19 @@ import { useState } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from '../convex/_generated/api';
 
+// These browser keys are intentionally unchanged: they are the import contract
+// for pre-rebrand BizDoc builds and must remain readable during migration.
+const LEGACY_BIZDOC_STORAGE_KEYS = {
+  clients: 'bizdoc_clients',
+  packages: 'bizdoc_item_packages',
+  documents: 'bizdoc_saved_document_sets',
+  profile: 'bizdoc_company_profile',
+  recipient: 'bizdoc_client_details',
+  logo: 'bizdoc_company_logo',
+  invoiceCounter: 'bizdoc_invoice_counter',
+  quoteCounter: 'bizdoc_quote_counter',
+} as const;
+
 export function LegacyImport() {
   const migrate = useMutation(api.imports.legacy);
   const [payload, setPayload] = useState<Parameters<typeof migrate>[0] | null>(null);
@@ -10,7 +23,7 @@ export function LegacyImport() {
     setBusy(true);
     try {
       const read = (key: string, fallback: unknown) => { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); };
-      const data = { clients: read('bizdoc_clients', []), packages: read('bizdoc_item_packages', []), documents: read('bizdoc_saved_document_sets', []), profile: read('bizdoc_company_profile', undefined) , recipient: read('bizdoc_client_details', { name: '', company: '', address: '' }), logo: localStorage.getItem('bizdoc_company_logo') ?? undefined, invoiceCounter: Number(localStorage.getItem('bizdoc_invoice_counter') ?? 1), quoteCounter: Number(localStorage.getItem('bizdoc_quote_counter') ?? 1) };
+      const data = { clients: read(LEGACY_BIZDOC_STORAGE_KEYS.clients, []), packages: read(LEGACY_BIZDOC_STORAGE_KEYS.packages, []), documents: read(LEGACY_BIZDOC_STORAGE_KEYS.documents, []), profile: read(LEGACY_BIZDOC_STORAGE_KEYS.profile, undefined), recipient: read(LEGACY_BIZDOC_STORAGE_KEYS.recipient, { name: '', company: '', address: '' }), logo: localStorage.getItem(LEGACY_BIZDOC_STORAGE_KEYS.logo) ?? undefined, invoiceCounter: Number(localStorage.getItem(LEGACY_BIZDOC_STORAGE_KEYS.invoiceCounter) ?? 1), quoteCounter: Number(localStorage.getItem(LEGACY_BIZDOC_STORAGE_KEYS.quoteCounter) ?? 1) };
       const bytes = new TextEncoder().encode(JSON.stringify(data)); const digest = await crypto.subtle.digest('SHA-256', bytes);
       const key = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
       const next = { ...data, key, dryRun: true }; const result = await migrate(next); setPayload(next); setMessage(`${result.count} records found. Existing matching records will be preserved.`);

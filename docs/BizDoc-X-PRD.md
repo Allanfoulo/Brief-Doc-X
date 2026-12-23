@@ -48,7 +48,7 @@ The first release must support:
 - Document status, history, versioning, and audit events
 - A Convex Agent Document Agent for natural-language document operations
 
-BizDoc X deliberately stops short of becoming accounting, payroll, HRIS, or full CRM software.
+Brief Doc X deliberately stops short of becoming accounting, payroll, HRIS, or full CRM software.
 
 ---
 
@@ -98,7 +98,7 @@ Business document operations for SMEs and service companies.
 
 ### 3.4 Product boundary
 
-BizDoc X includes document-related operational facts and status. It does not include:
+Brief Doc X includes document-related operational facts and status. It does not include:
 
 - General ledger or double-entry accounting
 - Bank reconciliation
@@ -1357,7 +1357,7 @@ User request
 
 ### 15.1 Rendering decision
 
-Use `pdfcn` as source-owned PDF components and Takumi as the first renderer. Do not couple domain models directly to a specific community invoice block. Adapt the chosen blocks behind BizDoc X render-model mappers.
+Use `pdfcn` as source-owned PDF components and Takumi as the first renderer. Do not couple domain models directly to a specific community invoice block. Adapt the chosen blocks behind Brief Doc X render-model mappers.
 
 ```ts
 type DocumentRenderer<T> = {
@@ -1463,7 +1463,7 @@ src/pdf/
 The existing repository should be upgraded in place, preferably on a new migration branch, while preserving Git history.
 
 ```text
-bizdoc-x/
+brief-doc-x/
 ├── app/
 │   ├── (auth)/
 │   │   ├── sign-in/page.tsx
@@ -1754,7 +1754,7 @@ Never blindly execute or render imported HTML.
 ### 19.4 Repository strategy
 
 - Keep the existing GitHub repository and history.
-- Create a `bizdoc-x-migration` branch.
+- Create a `brief-doc-x-migration` branch.
 - Archive the final prototype state with a tag such as `legacy-vite-mvp`.
 - Replace the application incrementally on the migration branch.
 - Do not copy the entire `pdfcn` repository. Install/copy only the selected source-owned components and required renderer dependencies according to its registry model and MIT license obligations.
@@ -2094,7 +2094,7 @@ Guardrail metrics:
 
 ## 28. Final Product Definition
 
-BizDoc X is successful when a business can store its core operational facts once and reliably turn them into connected, branded documents.
+Brief Doc X is successful when a business can store its core operational facts once and reliably turn them into connected, branded documents.
 
 The defining workflow is:
 

@@ -7,7 +7,8 @@ const pageMargins = { top: 48, right: 48, bottom: 54, left: 48 } as const;
 
 async function ensureTakumiReady() {
   if (takumiReady) return;
-  const wasmUrl = process.env.TAKUMI_WASM_URL ?? 'https://unpkg.com/takumi-pdf@0.14.3/pkg/takumi_pdf_wasm_bg.wasm';
+  const wasmUrl = process.env.TAKUMI_WASM_URL?.trim();
+  if (!wasmUrl) throw new Error('TAKUMI_WASM_URL is not configured for PDF rendering.');
   const response = await fetch(wasmUrl);
   if (!response.ok) throw new Error(`Takumi WASM download failed: HTTP ${response.status}`);
   initSync({ module: await response.arrayBuffer() });

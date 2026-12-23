@@ -1,6 +1,7 @@
 import type { DocumentSetRepository, SavedDocumentSetRecord } from "../../application/ports.ts";
 
-const STORAGE_KEY = "bizdoc_saved_document_sets";
+// Kept as the read/write key for compatibility with pre-rebrand browser data.
+const LEGACY_BIZDOC_STORAGE_KEY = "bizdoc_saved_document_sets";
 const MAX_DOCUMENT_SETS = 1_000;
 const MAX_HTML_LENGTH = 1_000_000;
 
@@ -32,7 +33,7 @@ export class LocalStorageDocumentSetRepository implements DocumentSetRepository 
   public list(): SavedDocumentSetRecord[] {
     if (!this.storage) return [];
     try {
-      const parsed: unknown = JSON.parse(this.storage.getItem(STORAGE_KEY) ?? "[]");
+      const parsed: unknown = JSON.parse(this.storage.getItem(LEGACY_BIZDOC_STORAGE_KEY) ?? "[]");
       if (!Array.isArray(parsed)) return [];
       return parsed.map(parseDocumentSet).filter((record): record is SavedDocumentSetRecord => record !== undefined).slice(0, MAX_DOCUMENT_SETS);
     } catch {
@@ -43,11 +44,11 @@ export class LocalStorageDocumentSetRepository implements DocumentSetRepository 
   public save(documentSet: SavedDocumentSetRecord): void {
     if (!this.storage) return;
     const existing = this.list().filter((record) => record.id !== documentSet.id);
-    this.storage.setItem(STORAGE_KEY, JSON.stringify([documentSet, ...existing].slice(0, MAX_DOCUMENT_SETS)));
+    this.storage.setItem(LEGACY_BIZDOC_STORAGE_KEY, JSON.stringify([documentSet, ...existing].slice(0, MAX_DOCUMENT_SETS)));
   }
 
   public delete(id: string): void {
     if (!this.storage) return;
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(this.list().filter((record) => record.id !== id)));
+    this.storage.setItem(LEGACY_BIZDOC_STORAGE_KEY, JSON.stringify(this.list().filter((record) => record.id !== id)));
   }
 }

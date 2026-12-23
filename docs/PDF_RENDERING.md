@@ -10,6 +10,6 @@ Brief Doc X renders issued documents through the PDFCN/Takumi approach:
 
 Template selection is part of the document contract. Quote and invoice drafts support the `modern`, `corporate`, and `minimal` families; the selected `templateKey` is normalized and persisted by Convex, copied into the immutable issued-version snapshot, and used by the PDF template. Accepted-quote conversion accepts an explicit invoice template key so the final invoice can use a different family from its source quote. Existing non-financial document keys remain compatible with their `general` and `standard` templates.
 
-The Takumi WebAssembly asset is pinned through `TAKUMI_WASM_URL`. The default points to the installed `takumi-pdf` version. Set the Convex environment variable to an internal asset URL in deployments that do not allow outbound fetches.
+The Takumi WebAssembly asset is configured through the Convex environment variable `TAKUMI_WASM_URL`. Set it to the asset URL for the installed `takumi-pdf` version, or to an internal asset URL in deployments that do not allow outbound fetches. It is intentionally not hardcoded in the repository because deployment scanners may treat URLs stored under environment-variable names as secrets.
 
 PDFCN is distributed as copyable registry source rather than a runtime package. The implementation follows the official PDFCN registry model while keeping Brief Doc X-specific document structure and styling in the repository.

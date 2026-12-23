@@ -8,15 +8,15 @@ import { internal } from './_generated/api';
 import { emptyProfile } from './workspace';
 import { normalizeTemplateKey } from '../src/pdf/templates/template-registry';
 
-export const list = query({ args: {}, handler: async ctx => { requireDevelopment(); return (await ctx.db.query('documents').order('desc').take(500)).filter(d => !d.archived); } });
-export const versions = query({ args: { id: v.id('documents') }, handler: async (ctx, { id }) => { requireDevelopment(); return ctx.db.query('versions').withIndex('by_document', q => q.eq('documentId', id)).collect(); } });
+export const list = query({ args: {}, handler: async ctx => { await requireDevelopment(ctx); return (await ctx.db.query('documents').order('desc').take(500)).filter(d => !d.archived); } });
+export const versions = query({ args: { id: v.id('documents') }, handler: async (ctx, { id }) => { await requireDevelopment(ctx); return ctx.db.query('versions').withIndex('by_document', q => q.eq('documentId', id)).collect(); } });
 export const sectionForAgent = internalQuery({ args: { id: v.id('documents'), heading: v.string() }, handler: async (ctx, { id, heading }) => {
   const doc = await ctx.db.get(id); if (!doc || doc.archived) return null;
   const section = doc.content.sections.find(item => item.heading.toLowerCase() === heading.trim().toLowerCase());
   return section ? { documentId: id, heading: section.heading, body: section.body } : null;
 }});
 export const save = mutation({ args: { id: v.optional(v.id('documents')), type: documentType, content, expectedRevision: v.number(), requestKey: v.string() }, handler: async (ctx, args) => {
-  requireDevelopment();
+  await requireDevelopment(ctx);
   const fingerprint = JSON.stringify(args);
   const prior = await ctx.db.query('requests').withIndex('by_key', q => q.eq('key', args.requestKey)).unique();
   if (prior) { if (prior.fingerprint !== fingerprint) throw new Error('Request key reused with different input.'); return prior.result; }
@@ -36,7 +36,7 @@ export const save = mutation({ args: { id: v.optional(v.id('documents')), type: 
   return id;
 }});
 export const issue = mutation({ args: { id: v.id('documents'), expectedRevision: v.number() }, handler: async (ctx, { id, expectedRevision }) => {
-  requireDevelopment();
+  await requireDevelopment(ctx);
   const doc = await ctx.db.get(id);
   if (!doc || doc.revision !== expectedRevision || doc.status !== 'draft') throw new Error('Only the current draft can be issued.');
   const storedCompany = (await ctx.db.query('workspace').withIndex('by_key', q => q.eq('key', 'default')).unique())?.profile;
@@ -70,7 +70,7 @@ export const issue = mutation({ args: { id: v.id('documents'), expectedRevision:
   return number;
 }});
 export const reissue = mutation({ args: { id: v.id('documents'), requestKey: v.string() }, handler: async (ctx, args) => {
-  requireDevelopment();
+  await requireDevelopment(ctx);
   const fingerprint = JSON.stringify(args);
   const prior = await ctx.db.query('requests').withIndex('by_key', q => q.eq('key', args.requestKey)).unique();
   if (prior) { if (prior.fingerprint !== fingerprint) throw new Error('Request key conflict.'); return prior.result; }
@@ -82,7 +82,7 @@ export const reissue = mutation({ args: { id: v.id('documents'), requestKey: v.s
   return id;
 }});
 export const transition = mutation({ args: { id: v.id('documents'), status: v.string(), expectedRevision: v.number() }, handler: async (ctx, args) => {
-  requireDevelopment(); const doc = await ctx.db.get(args.id);
+  await requireDevelopment(ctx); const doc = await ctx.db.get(args.id);
   if (!doc || doc.revision !== args.expectedRevision) throw new Error('Document changed.');
   if (['issued', 'paid', 'partially_paid', 'converted'].includes(args.status) || doc.status === 'draft') throw new Error('Use the dedicated command for this transition.');
   assertTransition(doc.type, doc.status as DocumentStatus, args.status as DocumentStatus);
@@ -90,7 +90,7 @@ export const transition = mutation({ args: { id: v.id('documents'), status: v.st
   await recordEvent(ctx, 'DocumentStatusChanged', doc._id);
 }});
 export const payment = mutation({ args: { id: v.id('documents'), amountMinor: v.number(), requestKey: v.string() }, handler: async (ctx, args) => {
-  requireDevelopment(); const fingerprint = JSON.stringify(args);
+  await requireDevelopment(ctx); const fingerprint = JSON.stringify(args);
   const prior = await ctx.db.query('requests').withIndex('by_key', q => q.eq('key', args.requestKey)).unique();
   if (prior) { if (prior.fingerprint !== fingerprint) throw new Error('Request key conflict.'); return; }
   const doc = await ctx.db.get(args.id);
@@ -102,7 +102,7 @@ export const payment = mutation({ args: { id: v.id('documents'), amountMinor: v.
   await recordEvent(ctx, 'InvoicePaymentRecorded', doc._id, args.requestKey);
 }});
 export const convert = mutation({ args: { id: v.id('documents'), basisPoints: v.number(), requestKey: v.string(), templateKey: v.optional(v.string()) }, handler: async (ctx, args) => {
-  requireDevelopment(); const fingerprint = JSON.stringify(args);
+  await requireDevelopment(ctx); const fingerprint = JSON.stringify(args);
   const prior = await ctx.db.query('requests').withIndex('by_key', q => q.eq('key', args.requestKey)).unique();
   if (prior) { if (prior.fingerprint !== fingerprint) throw new Error('Request key conflict.'); return prior.result; }
   const quote = await ctx.db.get(args.id);

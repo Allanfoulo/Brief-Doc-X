@@ -18,7 +18,7 @@ export const finish = internalMutation({ args: { jobId: v.id('jobs'), storageId:
   else { await ctx.db.patch(job._id, { status: 'completed', storageId: args.storageId, checksum: args.checksum, pageCount: args.pageCount }); await recordEvent(ctx, 'RenderCompleted', job.versionId); }
 }});
 export const list = query({ args: {}, handler: async ctx => {
-  requireDevelopment();
+  await requireDevelopment(ctx);
   return Promise.all((await ctx.db.query('jobs').order('desc').take(100)).map(async job => {
     const version = await ctx.db.get(job.versionId);
     return {
@@ -30,4 +30,4 @@ export const list = query({ args: {}, handler: async ctx => {
     };
   }));
 } });
-export const retry = mutation({ args: { jobId: v.id('jobs') }, handler: async (ctx, { jobId }) => { requireDevelopment(); const job = await ctx.db.get(jobId); if (!job || job.status !== 'failed') throw new Error('Only failed jobs can be retried.'); await ctx.db.patch(jobId, { status: 'queued', attempts: 0 }); await ctx.scheduler.runAfter(0, internal.pdfRender.run, { jobId }); } });
+export const retry = mutation({ args: { jobId: v.id('jobs') }, handler: async (ctx, { jobId }) => { await requireDevelopment(ctx); const job = await ctx.db.get(jobId); if (!job || job.status !== 'failed') throw new Error('Only failed jobs can be retried.'); await ctx.db.patch(jobId, { status: 'queued', attempts: 0 }); await ctx.scheduler.runAfter(0, internal.pdfRender.run, { jobId }); } });

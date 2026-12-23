@@ -3,7 +3,7 @@ import { v } from 'convex/values';
 import { client, itemPackage, legacySet, profile, recipient } from './validators';
 import { recordEvent, requireDevelopment } from './events';
 export const legacy = mutation({ args: { key: v.string(), dryRun: v.boolean(), clients: v.array(client), packages: v.array(itemPackage), documents: v.array(legacySet), profile: v.optional(profile), recipient: v.optional(recipient), logo: v.optional(v.string()), invoiceCounter: v.number(), quoteCounter: v.number() }, handler: async (ctx, args) => {
-  requireDevelopment();
+  await requireDevelopment(ctx);
   if (JSON.stringify(args).length > 700000) throw new Error('Import exceeds 700 KB. Split the export into smaller files.');
   for (const next of [args.invoiceCounter, args.quoteCounter]) if (!Number.isSafeInteger(next) || next < 1) throw new Error('Invalid legacy counter.');
   const count = args.clients.length + args.packages.length + args.documents.length;

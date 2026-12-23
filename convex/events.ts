@@ -1,11 +1,13 @@
 import { internalMutation, query, type MutationCtx } from './_generated/server';
 import { internal } from './_generated/api';
 import { v } from 'convex/values';
+import { requireWorkspaceAccess } from './access';
 
-// Authentication is deliberately deferred. Every public function fails closed
-// unless the operator explicitly enables the shared development workspace.
-export function requireDevelopment() {
-  if (process.env.BIZDOC_ALLOW_UNAUTHENTICATED !== 'true') throw new Error('Shared development access is disabled.');
+// Keep the old helper name for the existing command modules while making the
+// access boundary real. The unauthenticated path remains an explicit local
+// escape hatch for the demo deployment only.
+export async function requireDevelopment(ctx: Parameters<typeof requireWorkspaceAccess>[0]) {
+  return requireWorkspaceAccess(ctx);
 }
 export async function recordEvent(ctx: MutationCtx, eventType: string, aggregateId: string, correlationId = aggregateId) {
   const eventId = await ctx.db.insert('events', { eventType, version: 1, aggregateId, occurredAt: Date.now(), correlationId, delivered: false });
@@ -18,4 +20,4 @@ export const deliver = internalMutation({ args: { eventId: v.id('events') }, han
   if (!audit) await ctx.db.insert('audit', { eventId, action: event.eventType, entityId: event.aggregateId, occurredAt: event.occurredAt });
   await ctx.db.patch(eventId, { delivered: true });
 }});
-export const recent = query({ args: {}, handler: async ctx => { requireDevelopment(); return ctx.db.query('audit').order('desc').take(100); } });
+export const recent = query({ args: {}, handler: async ctx => { await requireDevelopment(ctx); return ctx.db.query('audit').order('desc').take(100); } });
